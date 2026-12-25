@@ -30,7 +30,11 @@ started the conversation in.
        missing stack ignores — or `.worktrees/` if in-repo worktree isolation
        is enabled — and mention it).
      - Inspect `git status` and commit only the approved kickoff documents
-       (if appropriate and unrelated dirty files are left untouched).
+       (if appropriate and unrelated dirty files are left untouched). **If Git
+       worktree isolation is enabled**, do **not** commit new feature kickoff
+       docs directly onto a shared or protected `<base-branch>` — create the
+       feature worktree first (see the Worktree section below) and commit
+       kickoff docs inside that worktree branch.
    - **If NOT inside a Git repo (Greenfield):**
      - Check `git --version`. If Git is missing, explain briefly and continue
        without failing the whole task.
@@ -103,8 +107,19 @@ Applies only to **Modes 2 & 3** when dedicated Git worktree isolation is
 enabled. Skip this section for **Mode 1 (No Git)** or Standard / Sandbox-only
 modes.
 
-- **Precondition:** Run only **after** the initial kickoff commit on `main`
-  exists (`git worktree add` fails on an unborn branch with zero commits).
+- **Base branch (`<base-branch>`):** In Greenfield repos this is `main` after
+  the initial kickoff commit. In Brownfield repos use the repository's detected
+  default or current base branch (e.g., `main`, `master`, or `develop`).
+- **Greenfield vs Brownfield ordering:**
+  - *Greenfield:* Make the initial kickoff commit on `main` first
+    (`git worktree add` fails on an unborn branch with zero commits), then
+    create the feature worktree.
+  - *Brownfield:* Create the feature worktree from `<base-branch>` **first**
+    (ensure `.worktrees/` is listed in `.gitignore`), move/write feature kickoff
+    docs there, and commit inside the worktree branch so `<base-branch>` stays
+    clean.
+- **Granularity:** Use **one worktree per feature/task or per parallel agent**
+  — do **not** spin up a new worktree for each sequential step in `PLAN.md`.
 - **Harness built-in isolation first:** If the active agent client/harness
   provides native worktree isolation for the session or subagent, use it rather
   than nesting manual worktrees.
@@ -112,20 +127,26 @@ modes.
   - *Workspace-sandbox-compatible default* (ensure `.worktrees/` is listed in
     `.gitignore`):
     ```bash
-    git worktree add -b <branch-name> .worktrees/<task-slug> main
+    git worktree add -b <branch-name> .worktrees/<task-slug> <base-branch>
     ```
   - *Sibling directory alternative* (when outside-repo writes are permitted
     and preferred):
     ```bash
-    git worktree add -b <branch-name> ../<repo-name>-wt-<task-slug> main
+    git worktree add -b <branch-name> ../<repo-name>-wt-<task-slug> <base-branch>
     ```
   - Verify with `git worktree list`.
+- **Worktree environment bootstrap:** `git worktree` only checks out tracked
+  files (not `node_modules/`, `.venv/`, `target/`, or `.env`). Before running
+  verification in a fresh worktree, install existing lockfile dependencies
+  using the install command from `AGENTS.md`, and ask the user before copying
+  or creating gitignored secret `.env` files.
 - **Multi-agent discipline:** Give each concurrent agent/subagent its own
   branch and worktree (e.g., `agent/<task-slug>`). Never share a worktree
   across concurrent agents, and coordinate updates to shared `PROGRESS.md` when
   integrating to avoid merge conflicts.
 - **Integration & cleanup:** Verify inside the worktree first; merge or open a
-  PR back to `main` per the Autonomy Matrix. Remove merged worktrees with:
+  PR back to `<base-branch>` per the Autonomy Matrix. Remove merged worktrees
+  with:
   ```bash
   git worktree remove <worktree-path>
   git branch -d <branch-name>
@@ -143,6 +164,7 @@ modes.
   commits unless the user explicitly asks.
 - **Secret hygiene**: Never stage `.env`, API keys, tokens, or credentials.
 - **Worktree discipline (if enabled)**: Edit, verify, and commit only inside
-  your dedicated worktree branch — never directly on `main` during feature work.
+  your dedicated worktree branch — never directly on `<base-branch>` during
+  feature work.
 - **Sandbox discipline (if enabled)**: Run all `git`, build, test, and script
   commands inside the sandbox; stop and ask before any unsandboxed execution.

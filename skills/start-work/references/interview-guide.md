@@ -51,6 +51,11 @@ ask questions whose answers are already clearly established by the codebase.
      often struggle to define (Non-Goals, Do-Not-Touch, Verification Gates,
      Autonomy Matrix), draft smart bullets yourself and ask the user to accept
      or tweak them.
+  7. **Fast-Track option.** When the user gives a comprehensive initial brief
+     or explicitly asks to accept smart defaults, present a single compact
+     summary of proposed defaults (Non-Goals, TDD tier, Git mode, isolation,
+     docs placement, Autonomy Matrix) for one-shot confirmation or tweaks, then
+     move straight to Phase 3 (still enforcing the Phase 4 Hard Approval Gate).
 
 ---
 
@@ -74,7 +79,8 @@ plain-language phrase — never an academic lecture.
 
 ## 4. Mandatory Branches
 
-Ensure all six branches below are resolved before moving to Phase 3.
+Ensure all seven branches below are resolved before moving to Phase 3 (or
+confirmed together in Fast-Track mode).
 
 ### Branch A: Goal, Scope & Stack
 - What problem are we solving, and what does "done" look like for the first
@@ -84,19 +90,13 @@ Ensure all six branches below are resolved before moving to Phase 3.
   audit). If the user is unsure, recommend one simple, mainstream stack with a
   1-line reason.
 
-### Branch B: Non-Goals, Do-Not-Touch & Autonomy Defaults
+### Branch B: Non-Goals & Do-Not-Touch Boundaries
 Do **not** ask an open-ended question like "What are your non-goals?" Instead,
 propose a short, tailored list and ask the user to confirm or tweak:
 - **Non-Goals (Out of Scope)**: e.g., auth, admin UI, deployment, multi-language
   i18n, performance tuning beyond basic needs.
 - **Do-Not-Touch Boundaries**: e.g., existing unrelated modules, database
   schemas outside this task, CI configs, secrets/env files.
-- **Autonomy Matrix**:
-  - *Autonomous*: read files, edit code within scope, run tests/linters, update
-    `PROGRESS.md`, make local commits after green checks.
-  - *Ask first*: add/upgrade dependencies, delete files, DB migrations, edit
-    Do-Not-Touch areas, `git push`, change scope from `SPEC.md`, bypass sandbox
-    restrictions or commit directly to `main` (when isolation is enabled).
 
 ### Branch C: Testing & TDD Policy (Mandatory Question)
 Ask explicitly which of the 3 tiers to enforce, highlighting the recommended
@@ -138,12 +138,17 @@ Adapt based on the workspace audit:
 Ask whether to add an optional Execution Isolation rule to `AGENTS.md` (lead
 with `(Recommended)` and a 1-sentence plain-language "why"):
 
+- **Sandbox reality check:** `AGENTS.md` is a behavioral rule (it prevents
+  bypassing a sandbox), not a sandbox runtime. Check the Phase 1 audit and
+  active environment first — if no sandbox or container is configured, tell the
+  user plainly that enabling *Sandbox* makes unsandboxed commands ask-first
+  until a client sandbox or container is active.
 - **If Git is enabled (Local Git or GitHub)**, offer:
   1. **Standard workspace (off)** — Work in the default workspace without extra
      sandbox or worktree rules.
   2. **Sandbox + dedicated Git worktrees** — Agents must run all shell commands
      inside a sandbox (no unsandboxed bypass without approval) and work in their
-     own `git worktree` branch (never directly on `main`).
+     own `git worktree` branch (never directly on `<base-branch>`).
   3. **Sandbox only** — Agents must run all shell commands inside a sandbox,
      without the overhead of separate worktrees.
   4. **Dedicated Git worktrees only** — Each agent or parallel task works in
@@ -151,16 +156,19 @@ with `(Recommended)` and a 1-sentence plain-language "why"):
 - **If `No Git` was chosen in Branch D**, omit the worktree options and offer
   only **Standard workspace (off)** vs **Sandbox only** (briefly noting that
   Git worktrees require Local Git or GitHub).
-- **If worktrees are selected**, briefly confirm the path default: prefer the
-  agent client's built-in worktree isolation when supported; otherwise default
-  to `.worktrees/<task-slug>` (gitignored, works inside workspace-scoped
-  sandboxes), with sibling directory `../<repo>-wt-<task-slug>` as an
-  alternative if outside-repo writes are permitted and preferred.
+- **If worktrees are selected**, use **one worktree per feature/task or per
+  parallel agent** (not one per sequential step) and briefly confirm the path
+  default: prefer the agent client's built-in worktree isolation when
+  supported; otherwise default to `.worktrees/<task-slug>` (gitignored, works
+  inside workspace-scoped sandboxes), with sibling directory
+  `../<repo>-wt-<task-slug>` as an alternative if outside-repo writes are
+  permitted and preferred.
 
 ### Branch F: Documentation Placement (Mandatory Question)
 Ask on **every** kickoff where `SPEC.md`, `PLAN.md`, and `PROGRESS.md` should
-be saved (remind the user that `AGENTS.md` always stays at the root so agents
-load it automatically):
+be saved (remind the user that `AGENTS.md` always stays at the root so
+`AGENTS.md`-aware agents load it automatically; Claude Code / Gemini CLI users
+can keep a thin `CLAUDE.md` / `GEMINI.md` pointer to `@AGENTS.md`):
 
 1. **Repository root** (`AGENTS.md`, `SPEC.md`, `PLAN.md`, `PROGRESS.md`) —
    Recommended for small projects and single-purpose repos where everything
@@ -173,3 +181,16 @@ load it automatically):
 already exist at the chosen location, add a third option: create a dedicated
 feature folder `docs/specs/<feature-slug>/` (`SPEC.md`, `PLAN.md`,
 `PROGRESS.md`) while keeping/merging the root `AGENTS.md`.
+
+### Branch G: Autonomy Matrix & Verification Defaults
+Propose a concise Autonomy Matrix tailored to the choices already made in
+Branches C, D, and E, and confirm the concrete Verification Gate commands for
+the stack:
+- *Autonomous*: read files, edit code within `SPEC.md` scope, install existing
+  lockfile dependencies inside a fresh worktree if needed, run tests/linters
+  (inside the sandbox if enabled), update `PROGRESS.md`, make local atomic
+  commits after green checks (on the dedicated worktree branch if enabled).
+- *Ask first*: add/upgrade dependencies, delete files, DB migrations, edit
+  Do-Not-Touch areas, change scope from `SPEC.md`, `git push` or create
+  PRs/releases, bypass sandbox restrictions (if enabled), or edit/commit
+  directly on `<base-branch>` (if worktree isolation is enabled).

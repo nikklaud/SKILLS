@@ -42,6 +42,15 @@ Install all skills from this repository:
 npx skills add nikklaud/SKILLS
 ```
 
+#### Updating
+
+Installed skills are copied locally and do **not** auto-update:
+
+```bash
+npx skills check              # check for available updates
+npx skills update start-work  # update start-work (or `npx skills update` for all)
+```
+
 #### Manual Installation
 
 Copy the desired folder from `skills/<name>/` into your agent's skills directory:
@@ -107,6 +116,15 @@ npx skills add nikklaud/SKILLS@start-work
 
 ```bash
 npx skills add nikklaud/SKILLS
+```
+
+#### Обновление
+
+Установленные скиллы копируются локально и **не** обновляются автоматически:
+
+```bash
+npx skills check              # проверить наличие обновлений
+npx skills update start-work  # обновить start-work (или `npx skills update` для всех)
 ```
 
 #### Ручная установка
