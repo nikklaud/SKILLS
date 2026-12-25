@@ -4,11 +4,12 @@ description: >-
   Guides the start of a new project or major feature through a structured
   discovery interview (using grill-me when available, or a built-in fallback),
   drafts SPEC.md, AGENTS.md, PLAN.md, and PROGRESS.md with testing/TDD rules,
-  Git/GitHub setup choices, verification gates, autonomy boundaries, and a
-  context handoff log, then pauses for explicit user approval before writing
-  code or initializing repositories. Use when the user wants to start a new
-  project, kick off a complex task or feature, plan before coding, or bootstrap
-  spec-driven agent workflow files.
+  Git/GitHub setup choices, optional sandbox and Git worktree isolation rules,
+  verification gates, autonomy boundaries, and a context handoff log, then
+  pauses for explicit user approval before writing code or initializing
+  repositories. Use when the user wants to start a new project, kick off a
+  complex task or feature, plan before coding, or bootstrap spec-driven agent
+  workflow files.
 ---
 
 # Start Work
@@ -40,8 +41,9 @@ any product code or initializing repositories.
 ### Phase 1: Silent Workspace Audit
 
 Before asking the first question, inspect the workspace read-only (directory
-listing, manifest files, test/lint configs, `.git` status/remotes, and any
-existing `AGENTS.md`, `CLAUDE.md`, `SPEC.md`, `PLAN.md`, or `PROGRESS.md`).
+listing, manifest files, test/lint configs, `.git` status/remotes/`git worktree
+list`, sandbox/container configs such as `.devcontainer/` or `Dockerfile`, and
+any existing `AGENTS.md`, `CLAUDE.md`, `SPEC.md`, `PLAN.md`, or `PROGRESS.md`).
 
 Follow the Brownfield Audit Checklist in
 [references/interview-guide.md](./references/interview-guide.md).
@@ -81,15 +83,21 @@ present crisp numbered options in chat with `(Recommended)` first.
    - *GitHub repository* (also ask `public`/`private` and repository name;
      created via `gh` CLI after approval, with manual fallback)
    - *No Git* (skip version control setup and commit checkpoints)
-5. **Docs placement** — Ask on every kickoff where `SPEC.md`, `PLAN.md`, and
+5. **Execution isolation — Sandbox & Git worktrees (optional rule)** — Offer
+   a project-appropriate default among *Standard (off)*, *Sandbox + dedicated
+   Git worktrees*, *Sandbox only*, and *Dedicated Git worktrees only*. Omit the
+   worktree options if *No Git* was chosen (worktrees require Git).
+6. **Docs placement** — Ask on every kickoff where `SPEC.md`, `PLAN.md`, and
    `PROGRESS.md` should live (`root` vs `docs/`), giving a recommendation
    based on project size. Note that `AGENTS.md` **always** lives at the
    repository root so agents load it automatically. In Brownfield repos where
    these files already exist, offer to merge/update or isolate the new feature
    under `docs/specs/<slug>/`.
-6. **Autonomy & verification defaults** — Propose a concise Autonomy Matrix
-   (autonomous actions vs ask-first actions) and executable verification
-   commands tailored to the stack, inviting quick approval or tweaks.
+7. **Autonomy & verification defaults** — Propose a concise Autonomy Matrix
+   (autonomous actions vs ask-first actions; when isolation is enabled,
+   ask-first also covers bypassing the sandbox and committing directly to
+   `main`) and executable verification commands tailored to the stack, inviting
+   quick approval or tweaks.
 
 ### Phase 3: Draft Kickoff Documents
 
@@ -100,19 +108,23 @@ draft files to disk (translated into the user's starting language):
    scannable using **Progressive Disclosure** — link directly to the exact
    paths chosen for `SPEC.md`, `PLAN.md`, `PROGRESS.md`, and any extra `docs/`.
    Include the chosen TDD rule, conditional Git/commit discipline (atomic
-   commits after verified steps, never `git push` without permission), Autonomy
-   Matrix, verification/self-review rule, and context handoff rule.
+   commits after verified steps, never `git push` without permission), optional
+   **Execution Isolation** section (sandboxed command execution and/or
+   dedicated Git worktrees) when enabled, Autonomy Matrix,
+   verification/self-review rule, and context handoff rule.
 2. `SPEC.md` (at the chosen path): Goal, Users & Scenarios, Functional
    Requirements, Stack & Architecture, **Non-Goals**, **Do-Not-Touch
    Boundaries**, Testing & Verification Strategy, and Acceptance Criteria.
 3. `PLAN.md` (at the chosen path): Small sequential phases/steps. Every step
-   must define its **Objective**, **Target Files**, **TDD / Implementation
-   Approach**, **Verification Gate** (exact runnable command + expected green
-   state), and **Commit Checkpoint** (when Git is enabled). End with a final
-   **Self-Review vs `SPEC.md`** step.
+   must define its **Objective**, **Target Files**, target branch/worktree (when
+   worktree isolation is enabled), **TDD / Implementation Approach**,
+   **Verification Gate** (exact runnable command + expected green state), and
+   **Commit Checkpoint** (when Git is enabled). End with a final **Self-Review
+   vs `SPEC.md`** step.
 4. `PROGRESS.md` (at the chosen path): **Handoff Header** (Current Step,
-   Status, Exact Next Step for resuming after `/compact` or in a new chat),
-   Completed Checkpoints, **Mini-ADR Decision Log**, Pitfalls, and Blockers.
+   Status, Execution Isolation mode and active branch/worktree when enabled,
+   Exact Next Step for resuming after `/compact` or in a new chat), Completed
+   Checkpoints, **Mini-ADR Decision Log**, Pitfalls, and Blockers.
 
 In Brownfield projects with existing `AGENTS.md` or `CLAUDE.md`, preserve
 existing project conventions and merge cleanly rather than wiping them.
@@ -127,6 +139,7 @@ Once the four draft files are written:
    - Selected Testing/TDD tier and primary verification commands
    - Selected Git/GitHub mode (confirming nothing has been initialized or
      pushed yet)
+   - Selected Execution Isolation mode (Standard, Sandbox, Worktree, or both)
    - High-level overview of the plan steps and Step 1
 2. Explicitly ask the user to review the files, request any edits, or confirm
    that you may start work.
@@ -141,11 +154,18 @@ of work:
 1. Follow [references/git-setup.md](./references/git-setup.md) to configure
    Git/GitHub (No Git, Local Git, or GitHub repo via `gh` CLI with graceful
    manual fallback) and commit the approved kickoff documents when Git is
-   enabled.
+   enabled. If Git worktree isolation is enabled, create the first task
+   worktree **after** the initial kickoff commit on `main`.
 2. Update `PROGRESS.md` to record approval, Git bootstrap result, and the
    active step (`Step 1`).
 3. Begin executing `PLAN.md` step by step:
    - Apply the chosen Testing/TDD policy rigorously.
+   - If **sandbox isolation** is enabled, run all shell commands inside the
+     sandbox and stop/ask before any unsandboxed execution.
+   - If **worktree isolation** is enabled, perform all edits and verification
+     inside a dedicated `git worktree` on its own branch (never directly on
+     `main`, never sharing a worktree across concurrent agents) and clean up
+     merged worktrees per [references/git-setup.md](./references/git-setup.md).
    - Do not mark a step done until its **Verification Gate** passes with real
      command output.
    - Make an atomic local commit after each verified step (if Git is enabled),

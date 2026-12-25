@@ -27,15 +27,17 @@ started the conversation in.
    - **If already inside a Git repo (Brownfield):**
      - Do **not** run `git init`.
      - Do **not** overwrite an existing `.gitignore` (only append obviously
-       missing stack ignores if needed and mention it).
+       missing stack ignores — or `.worktrees/` if in-repo worktree isolation
+       is enabled — and mention it).
      - Inspect `git status` and commit only the approved kickoff documents
        (if appropriate and unrelated dirty files are left untouched).
    - **If NOT inside a Git repo (Greenfield):**
      - Check `git --version`. If Git is missing, explain briefly and continue
        without failing the whole task.
      - Create a clean, stack-appropriate `.gitignore` (include OS files, IDE
-       dirs, logs, secrets/env files like `.env`, build artifacts, and
-       dependencies such as `node_modules/` or `.venv/`).
+       dirs, logs, secrets/env files like `.env`, build artifacts, dependencies
+       such as `node_modules/` or `.venv/`, and `.worktrees/` if in-repo worktree
+       isolation is enabled).
      - Initialize on `main`:
        ```bash
        git init -b main
@@ -95,6 +97,43 @@ started the conversation in.
 
 ---
 
+## Optional: Dedicated Git Worktree Procedure (When Enabled)
+
+Applies only to **Modes 2 & 3** when dedicated Git worktree isolation is
+enabled. Skip this section for **Mode 1 (No Git)** or Standard / Sandbox-only
+modes.
+
+- **Precondition:** Run only **after** the initial kickoff commit on `main`
+  exists (`git worktree add` fails on an unborn branch with zero commits).
+- **Harness built-in isolation first:** If the active agent client/harness
+  provides native worktree isolation for the session or subagent, use it rather
+  than nesting manual worktrees.
+- **Manual setup:**
+  - *Workspace-sandbox-compatible default* (ensure `.worktrees/` is listed in
+    `.gitignore`):
+    ```bash
+    git worktree add -b <branch-name> .worktrees/<task-slug> main
+    ```
+  - *Sibling directory alternative* (when outside-repo writes are permitted
+    and preferred):
+    ```bash
+    git worktree add -b <branch-name> ../<repo-name>-wt-<task-slug> main
+    ```
+  - Verify with `git worktree list`.
+- **Multi-agent discipline:** Give each concurrent agent/subagent its own
+  branch and worktree (e.g., `agent/<task-slug>`). Never share a worktree
+  across concurrent agents, and coordinate updates to shared `PROGRESS.md` when
+  integrating to avoid merge conflicts.
+- **Integration & cleanup:** Verify inside the worktree first; merge or open a
+  PR back to `main` per the Autonomy Matrix. Remove merged worktrees with:
+  ```bash
+  git worktree remove <worktree-path>
+  git branch -d <branch-name>
+  ```
+  Never force-remove an unmerged worktree without explicit user confirmation.
+
+---
+
 ## Ongoing Safety Rules (Modes 2 & 3)
 
 - **Atomic commits**: Commit after each step in `PLAN.md` passes its
@@ -103,3 +142,7 @@ started the conversation in.
 - **No destructive history edits**: Never force-push or amend already-pushed
   commits unless the user explicitly asks.
 - **Secret hygiene**: Never stage `.env`, API keys, tokens, or credentials.
+- **Worktree discipline (if enabled)**: Edit, verify, and commit only inside
+  your dedicated worktree branch — never directly on `main` during feature work.
+- **Sandbox discipline (if enabled)**: Run all `git`, build, test, and script
+  commands inside the sandbox; stop and ask before any unsandboxed execution.

@@ -7,7 +7,7 @@
 > commands exact.
 
 Replace `<DOCS_DIR>` with `.` (root) or `docs` (or `docs/specs/<slug>`),
-depending on the user's choice in Branch E. Remove placeholder comments and
+depending on the user's choice in Branch F. Remove placeholder comments and
 unused conditional blocks before saving.
 
 ---
@@ -59,13 +59,31 @@ Read `PROGRESS.md` first when resuming work in a new session or after `/compact`
 <!-- If No Git was selected, replace this section with: -->
 - Version control is disabled for this project. Do not initialize Git unless asked.
 
+## Execution Isolation
+<!-- Include this section ONLY if the user enabled Sandbox and/or Worktree isolation; omit completely for Standard mode: -->
+- *(If Sandbox enabled)* **Sandbox mandatory**: Run all shell commands (install,
+  build, test, lint, scripts) inside a sandboxed environment (client sandbox,
+  container, devcontainer, or isolated VM). Never bypass or disable the sandbox
+  without explicit user approval; if a command cannot run in the sandbox, stop
+  and ask first.
+- *(If Worktree enabled — requires Git)* **Dedicated worktree per agent/task**:
+  Every agent, subagent, or parallel task must work in its own `git worktree`
+  on a dedicated branch (prefer built-in client worktree isolation when
+  available; otherwise `git worktree add -b <branch> .worktrees/<task-slug> main`
+  with `.worktrees/` in `.gitignore`). Never edit or commit directly on `main`
+  during feature work, never share a worktree between concurrent agents, and
+  clean up merged worktrees with `git worktree remove`.
+
 ## Autonomy Matrix
 - **Do autonomously**: Read files, edit code inside `SPEC.md` scope, write/run
-  tests and verification commands, update `PROGRESS.md`, <!-- if Git --> create
-  local atomic commits after green verification.
+  tests and verification commands <!-- if Sandbox --> inside the sandbox, update
+  `PROGRESS.md`, <!-- if Git --> create local atomic commits after green
+  verification <!-- if Worktree --> on your dedicated worktree branch.
 - **Ask the user first**: Add/remove/upgrade dependencies, run DB migrations,
   delete files or data, modify Do-Not-Touch areas listed in `SPEC.md`, change
-  requirements/scope, <!-- if Git --> `git push` or create PRs/releases.
+  requirements/scope, <!-- if Sandbox --> bypass the sandbox or run unsandboxed
+  commands, <!-- if Worktree --> edit/commit directly on `main` or delete
+  unmerged worktrees, <!-- if Git --> `git push` or create PRs/releases.
 
 ## Verification, Self-Review & Handoff
 - A step is **not done** until its Verification Gate command passes with real output.
@@ -117,6 +135,7 @@ Files, modules, or areas that must not be modified without explicit approval:
 ## 7. Testing & Verification Strategy
 - **Selected Tier**: <Strict TDD | Pragmatic Tests | No Tests (Smoke Check)>
 - **Rationale**: <1-sentence reason>
+- **Execution Isolation**: <Standard | Sandbox only | Dedicated Git Worktrees | Sandbox + Dedicated Git Worktrees> — <1-sentence rationale or "No extra isolation required">
 - **Test / Lint / Build Commands**:
   - `<command>` — <what it verifies>
 - **Smoke Check (if applicable)**: <exact manual or CLI check>
@@ -141,12 +160,14 @@ The work is complete only when all of the following are true:
 > **Execution Rule:** Work sequentially. Do not advance to the next step until
 > the current step's **Verification Gate** passes and `PROGRESS.md` is updated.
 > If a step hits an unexpected design choice or blocker, stop and ask the user.
+> <!-- If Sandbox/Worktree enabled: Run all commands inside the sandbox; execute each task/agent stream in its own git worktree branch and clean up after merge. -->
 
 ## Phase 1: Foundation & Setup
 
 ### Step 1: <Short imperative title>
 - **Objective**: <Concrete outcome of this step>
 - **Target Files**: `<file1>`, `<file2>`
+- **Branch / Worktree**: `<branch>` in `<worktree-path>` *(omit if Worktree isolation is off)*
 - **TDD / Implementation Approach**:
   - <If Strict TDD: Red test to write -> minimal Green code -> Refactor check>
   - <If Pragmatic: what to build + which targeted tests to add>
@@ -159,6 +180,7 @@ The work is complete only when all of the following are true:
 ### Step 2: <Short imperative title>
 - **Objective**: <...>
 - **Target Files**: `<...>`
+- **Branch / Worktree**: `<branch>` in `<worktree-path>` *(omit if Worktree isolation is off)*
 - **TDD / Implementation Approach**: <...>
 - **Verification Gate**: `<exact command>` -> Expected: <pass condition>
 - **Commit Checkpoint**: `<commit message>` *(omit if No Git)*
@@ -195,17 +217,20 @@ chat without losing context.
 - **Current Phase / Step**: `Phase 0 — Kickoff Docs Drafted`
 - **Last Updated**: `<YYYY-MM-DD>`
 - **Git Mode**: `<Local Git | GitHub (pending setup) | No Git>`
+- **Execution Isolation**: `<Standard | Sandbox only | Worktree only | Sandbox + Worktree>`
+- **Active Branch / Worktree**: `<branch>` (`<path>`) *(omit if Worktree isolation is off)*
 - **Exact Next Step**: Wait for user review and explicit approval of `SPEC.md`,
   `AGENTS.md`, and `PLAN.md`, then execute Phase 5 (Git bootstrap & Step 1).
 
 ## Completed Checkpoints
 - [x] Silent workspace audit completed
 - [x] Discovery interview completed (TDD tier: `<tier>`, Git mode: `<mode>`,
-  docs placement: `<path>`)
+  isolation: `<mode>`, docs placement: `<path>`)
 - [x] Draft kickoff documents created (`AGENTS.md`, `SPEC.md`, `PLAN.md`,
   `PROGRESS.md`)
 - [ ] User approval received
 - [ ] Git / GitHub initialized *(remove if No Git)*
+- [ ] Task worktree created (`<path>` on `<branch>`) *(remove if Worktree isolation is off)*
 - [ ] Step 1: <title>
 
 ## Decision Log (Mini-ADR)
@@ -213,6 +238,7 @@ chat without losing context.
 | :--- | :--- | :--- | :--- |
 | `<YYYY-MM-DD>` | Testing tier: `<tier>` | `<1-line reason>` | `<other tiers>` |
 | `<YYYY-MM-DD>` | Git mode: `<mode>` | `<1-line reason>` | `<other modes>` |
+| `<YYYY-MM-DD>` | Execution isolation: `<mode>` | `<1-line reason>` | `<other options>` |
 | `<YYYY-MM-DD>` | Docs placement: `<path>` | `<1-line reason>` | `<other placement>` |
 
 ## Pitfalls & Lessons Learned

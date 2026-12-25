@@ -19,7 +19,9 @@ Before asking any question, inspect the workspace read-only:
   test configs, linters/formatters (ESLint, Ruff, Clippy, Biome), typecheckers
   (`tsconfig.json`, mypy/pyright), CI workflows (`.github/workflows/`).
 - **Version control**: `.git` directory presence, `git status`, current branch,
-  `git remote -v`.
+  `git remote -v`, `git worktree list` (existing worktrees).
+- **Sandbox / container configs**: `.devcontainer/`, `Dockerfile`,
+  `docker-compose*`, Nix, or custom sandbox configs.
 - **Existing agent & planning docs**: `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`,
   `.cursorrules`, `SPEC.md`, `PLAN.md`, `PROGRESS.md`, `docs/specs/`.
 
@@ -56,23 +58,23 @@ ask questions whose answers are already clearly established by the codebase.
 
 Use this table to pick smart defaults when the user is unsure:
 
-| Project / Task Type | Recommended TDD Tier | Typical Verification Gate | Recommended Git Mode | Recommended Docs Placement |
-| :--- | :--- | :--- | :--- | :--- |
-| **Quick script / prototype / experiment** | No tests (smoke check) | Run script on sample input + check exit code/output | Local Git (or No Git if throwaway) | `root` (easy to find & delete later) |
-| **Web app / frontend / fullstack** | Pragmatic tests (core logic + key flows) | Test runner + typecheck + build (`npm test && npm run typecheck && npm run build`) | GitHub repo (private by default) or Local Git | `docs/` (keeps app root clean) |
-| **Backend API / service / payments / data** | Strict TDD (`Red -> Green -> Refactor`) | Unit + integration tests + linter (`pytest && ruff check` / `go test ./...`) | GitHub repo (private by default) | `docs/` |
-| **Library / SDK / CLI tool** | Strict TDD (`Red -> Green -> Refactor`) | Unit tests + typecheck/build + CLI help/smoke check | GitHub repo (public if open-source) | `docs/` |
-| **Brownfield feature in existing repo** | Match repo maturity; Strict TDD for critical logic, Pragmatic otherwise | Reuse repo's exact existing test/lint/build commands | Keep existing Git setup (never re-init) | `docs/specs/<slug>/` if root docs belong to the repo |
+| Project / Task Type | Recommended TDD Tier | Typical Verification Gate | Recommended Git Mode | Recommended Docs Placement | Recommended Isolation |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Quick script / prototype / experiment** | No tests (smoke check) | Run script on sample input + check exit code/output | Local Git (or No Git if throwaway) | `root` (easy to find & delete later) | Standard (off) (or Sandbox only for untrusted inputs) |
+| **Web app / frontend / fullstack** | Pragmatic tests (core logic + key flows) | Test runner + typecheck + build (`npm test && npm run typecheck && npm run build`) | GitHub repo (private by default) or Local Git | `docs/` (keeps app root clean) | Standard (solo) or Sandbox + Worktree (multi-agent / parallel work) |
+| **Backend API / service / payments / data** | Strict TDD (`Red -> Green -> Refactor`) | Unit + integration tests + linter (`pytest && ruff check` / `go test ./...`) | GitHub repo (private by default) | `docs/` | Sandbox + Worktree (or Sandbox only for solo sequential work) |
+| **Library / SDK / CLI tool** | Strict TDD (`Red -> Green -> Refactor`) | Unit tests + typecheck/build + CLI help/smoke check | GitHub repo (public if open-source) | `docs/` | Sandbox only or Sandbox + Worktree (multi-agent) |
+| **Brownfield feature in existing repo** | Match repo maturity; Strict TDD for critical logic, Pragmatic otherwise | Reuse repo's exact existing test/lint/build commands | Keep existing Git setup (never re-init) | `docs/specs/<slug>/` if root docs belong to the repo | Sandbox + Worktree (protects existing main tree) |
 
 When explaining a technical term to a beginner (e.g., *Strict TDD*, *smoke
-check*, *typecheck*, *atomic commit*), use one short plain-language phrase —
-never an academic lecture.
+check*, *typecheck*, *atomic commit*, *sandbox*, *git worktree*), use one short
+plain-language phrase — never an academic lecture.
 
 ---
 
 ## 4. Mandatory Branches
 
-Ensure all five branches below are resolved before moving to Phase 3.
+Ensure all six branches below are resolved before moving to Phase 3.
 
 ### Branch A: Goal, Scope & Stack
 - What problem are we solving, and what does "done" look like for the first
@@ -93,7 +95,8 @@ propose a short, tailored list and ask the user to confirm or tweak:
   - *Autonomous*: read files, edit code within scope, run tests/linters, update
     `PROGRESS.md`, make local commits after green checks.
   - *Ask first*: add/upgrade dependencies, delete files, DB migrations, edit
-    Do-Not-Touch areas, `git push`, change scope from `SPEC.md`.
+    Do-Not-Touch areas, `git push`, change scope from `SPEC.md`, bypass sandbox
+    restrictions or commit directly to `main` (when isolation is enabled).
 
 ### Branch C: Testing & TDD Policy (Mandatory Question)
 Ask explicitly which of the 3 tiers to enforce, highlighting the recommended
@@ -131,7 +134,30 @@ Adapt based on the workspace audit:
   existing repo/remotes as-is and only enforce atomic local commits (never
   `git push` without permission).
 
-### Branch E: Documentation Placement (Mandatory Question)
+### Branch E: Execution Isolation — Sandbox & Git Worktrees (Optional Rule)
+Ask whether to add an optional Execution Isolation rule to `AGENTS.md` (lead
+with `(Recommended)` and a 1-sentence plain-language "why"):
+
+- **If Git is enabled (Local Git or GitHub)**, offer:
+  1. **Standard workspace (off)** — Work in the default workspace without extra
+     sandbox or worktree rules.
+  2. **Sandbox + dedicated Git worktrees** — Agents must run all shell commands
+     inside a sandbox (no unsandboxed bypass without approval) and work in their
+     own `git worktree` branch (never directly on `main`).
+  3. **Sandbox only** — Agents must run all shell commands inside a sandbox,
+     without the overhead of separate worktrees.
+  4. **Dedicated Git worktrees only** — Each agent or parallel task works in
+     its own `git worktree` branch, without extra sandbox rules.
+- **If `No Git` was chosen in Branch D**, omit the worktree options and offer
+  only **Standard workspace (off)** vs **Sandbox only** (briefly noting that
+  Git worktrees require Local Git or GitHub).
+- **If worktrees are selected**, briefly confirm the path default: prefer the
+  agent client's built-in worktree isolation when supported; otherwise default
+  to `.worktrees/<task-slug>` (gitignored, works inside workspace-scoped
+  sandboxes), with sibling directory `../<repo>-wt-<task-slug>` as an
+  alternative if outside-repo writes are permitted and preferred.
+
+### Branch F: Documentation Placement (Mandatory Question)
 Ask on **every** kickoff where `SPEC.md`, `PLAN.md`, and `PROGRESS.md` should
 be saved (remind the user that `AGENTS.md` always stays at the root so agents
 load it automatically):
