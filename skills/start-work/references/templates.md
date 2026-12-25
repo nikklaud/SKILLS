@@ -16,7 +16,9 @@ unused conditional blocks before saving.
 
 Keep `AGENTS.md` crisp and actionable. Use **Progressive Disclosure**: store
 details in `SPEC.md`, `PLAN.md`, and `PROGRESS.md` and link to them rather than
-duplicating long text here.
+duplicating long text here. If the project uses Claude Code or Gemini CLI,
+optionally keep a thin root pointer file (e.g., `CLAUDE.md` containing
+`@AGENTS.md`) instead of duplicating rules.
 
 ```markdown
 # AGENTS.md
@@ -65,14 +67,17 @@ Read `PROGRESS.md` first when resuming work in a new session or after `/compact`
   build, test, lint, scripts) inside a sandboxed environment (client sandbox,
   container, devcontainer, or isolated VM). Never bypass or disable the sandbox
   without explicit user approval; if a command cannot run in the sandbox, stop
-  and ask first.
+  and ask first. If no sandbox is configured in the active environment, warn
+  the user and ask before running commands unsandboxed rather than silently
+  ignoring this rule.
 - *(If Worktree enabled — requires Git)* **Dedicated worktree per agent/task**:
-  Every agent, subagent, or parallel task must work in its own `git worktree`
-  on a dedicated branch (prefer built-in client worktree isolation when
-  available; otherwise `git worktree add -b <branch> .worktrees/<task-slug> main`
-  with `.worktrees/` in `.gitignore`). Never edit or commit directly on `main`
-  during feature work, never share a worktree between concurrent agents, and
-  clean up merged worktrees with `git worktree remove`.
+  Use one `git worktree` per feature/task or parallel agent (not per sequential
+  step) on a dedicated branch (prefer built-in client worktree isolation when
+  available; otherwise `git worktree add -b <branch> .worktrees/<task-slug>
+  <base-branch>` with `.worktrees/` in `.gitignore`). Never edit or commit
+  directly on `<base-branch>` during feature work, never share a worktree
+  between concurrent agents, and clean up merged worktrees with `git worktree
+  remove`.
 
 ## Autonomy Matrix
 - **Do autonomously**: Read files, edit code inside `SPEC.md` scope, write/run
@@ -82,8 +87,8 @@ Read `PROGRESS.md` first when resuming work in a new session or after `/compact`
 - **Ask the user first**: Add/remove/upgrade dependencies, run DB migrations,
   delete files or data, modify Do-Not-Touch areas listed in `SPEC.md`, change
   requirements/scope, <!-- if Sandbox --> bypass the sandbox or run unsandboxed
-  commands, <!-- if Worktree --> edit/commit directly on `main` or delete
-  unmerged worktrees, <!-- if Git --> `git push` or create PRs/releases.
+  commands, <!-- if Worktree --> edit/commit directly on `<base-branch>` or
+  delete unmerged worktrees, <!-- if Git --> `git push` or create PRs/releases.
 
 ## Verification, Self-Review & Handoff
 - A step is **not done** until its Verification Gate command passes with real output.
@@ -162,12 +167,13 @@ The work is complete only when all of the following are true:
 > If a step hits an unexpected design choice or blocker, stop and ask the user.
 > <!-- If Sandbox/Worktree enabled: Run all commands inside the sandbox; execute each task/agent stream in its own git worktree branch and clean up after merge. -->
 
+- **Feature Branch / Worktree**: `<branch>` in `<worktree-path>` *(omit if Worktree isolation is off; create separate worktrees only for parallel subagent streams, not sequential steps)*
+
 ## Phase 1: Foundation & Setup
 
 ### Step 1: <Short imperative title>
 - **Objective**: <Concrete outcome of this step>
 - **Target Files**: `<file1>`, `<file2>`
-- **Branch / Worktree**: `<branch>` in `<worktree-path>` *(omit if Worktree isolation is off)*
 - **TDD / Implementation Approach**:
   - <If Strict TDD: Red test to write -> minimal Green code -> Refactor check>
   - <If Pragmatic: what to build + which targeted tests to add>
@@ -180,7 +186,6 @@ The work is complete only when all of the following are true:
 ### Step 2: <Short imperative title>
 - **Objective**: <...>
 - **Target Files**: `<...>`
-- **Branch / Worktree**: `<branch>` in `<worktree-path>` *(omit if Worktree isolation is off)*
 - **TDD / Implementation Approach**: <...>
 - **Verification Gate**: `<exact command>` -> Expected: <pass condition>
 - **Commit Checkpoint**: `<commit message>` *(omit if No Git)*
