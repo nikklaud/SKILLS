@@ -1,34 +1,59 @@
 # SKILLS
 
-[English](#english) | [Русский](#русский)
+**English** | [Русский](./README.ru.md)
 
----
-
-## English
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Agent Skills](https://img.shields.io/badge/Format-Agent%20Skills-2ea44f)](./AGENTS.md)
+[![Skills CLI](https://img.shields.io/badge/Install-npx%20skills-000000)](#installation)
 
 A curated collection of cross-agent skills built with the open Agent Skills
 standard (`skills/<name>/SKILL.md`). Compatible with Antigravity, Claude Code,
 Codex, Cursor, and the Skills CLI (`npx skills`).
 
-### Available Skills
+## Available Skills
 
-| Skill | Description |
-| :--- | :--- |
-| [`start-work`](./skills/start-work/SKILL.md) | Structured project/feature kickoff: silent workspace audit, hybrid `grill-me` interview, drafts `AGENTS.md`, `SPEC.md`, `PLAN.md`, and `PROGRESS.md`, sets 3-tier TDD/testing, Git/GitHub, and optional sandbox & Git worktree isolation rules, enforces beginner-friendly defaults and modern agent practices, and pauses for explicit user approval before coding. |
+| Skill | Type | Description |
+| :--- | :--- | :--- |
+| [`start-work`](./skills/start-work/SKILL.md) | Markdown-only | Structured project or feature kickoff: silent audit, hybrid `grill-me` interview (or Fast-Track defaults), drafts `AGENTS.md`, `SPEC.md`, `PLAN.md`, and `PROGRESS.md`, sets 3-tier TDD, Git/GitHub, and optional sandbox/worktree isolation rules, and pauses at a Hard Approval Gate before coding. |
 
-#### What `start-work` includes
-- **Greenfield & Brownfield audit** — inspects existing code, tooling, Git, and docs first so it never re-asks obvious facts.
-- **Hybrid `grill-me` interview** — uses `grill-me` if available, or runs a built-in sequential one-question-at-a-time protocol.
-- **Beginner-friendly defaults** — proposes concrete options (with plain-language "why") instead of expecting users to invent test commands, non-goals, or autonomy rules.
+### `start-work`
+
+Turn an idea into an approved spec, concise agent rules, a verifiable plan, and
+a handoff progress log — **before** writing product code or initializing
+repositories.
+
+**Use when:**
+- `"Start a new project for ..."`
+- `"Plan this major feature before coding"`
+- `"Set up AGENTS.md, SPEC.md, PLAN.md, and PROGRESS.md for this repo"`
+- `"Kick off a complex multi-session task with TDD and clear boundaries"`
+
+**Skip when:**
+- Trivial bugfixes, 1–2 file edits, quick Q&A, or exploratory debugging.
+
+**Workflow:**
+
+```mermaid
+flowchart LR
+    A["1. Silent Audit"] --> B["2. Discovery / Fast-Track"]
+    B --> C["3. Draft 4 Docs"]
+    C --> D["4. Hard Approval Gate"]
+    D --> E["5. Git Bootstrap & Execution"]
+```
+
+**Highlights:**
+- **Greenfield & Brownfield audit** — inspects existing code, tooling, Git, worktrees, container configs, and docs first so it never re-asks obvious facts.
+- **Hybrid `grill-me` interview + Fast-Track mode** — uses `grill-me` if available or runs a sequential built-in protocol; when given a detailed brief, consolidates defaults into a single confirmation checkpoint (never skipping Phase 4).
+- **Beginner-friendly smart defaults** — proposes concrete options (with a plain-language "why") instead of expecting users to invent test commands, non-goals, or autonomy rules.
 - **3-tier Testing / TDD choice** — Strict TDD (`Red -> Green -> Refactor`), Pragmatic tests, or No tests with explicit smoke checks.
-- **Git & GitHub bootstrap** — No Git, Local Git, or GitHub repo via `gh` CLI (with manual fallback), plus atomic commits and no silent `git push`.
-- **Optional execution isolation (Sandbox & Worktrees)** — optionally adds rules to `AGENTS.md` and execution workflow requiring agents to run shell commands inside a sandbox and work in dedicated `git worktree` branches.
-- **Flexible docs placement** — `AGENTS.md` always at root; asks on every kickoff whether `SPEC.md`, `PLAN.md`, and `PROGRESS.md` go in the root or `docs/`.
-- **6 modern agent practices** — short `AGENTS.md` with Progressive Disclosure, Verification Gates / Backpressure, Non-Goals & Do-Not-Touch boundaries, Handoff + mini-ADR in `PROGRESS.md`, Autonomy Matrix, and Self-Review against `SPEC.md`.
-- **Hard Approval Gate** — writes drafts first, presents a concise summary, and stops until the user approves.
-- **Matches user language** — conducts the interview and writes generated project docs in the language the user started in.
+- **Git & GitHub bootstrap** — No Git, Local Git, or GitHub repo via `gh` CLI (with manual fallback), atomic commits, and no silent `git push`.
+- **Optional execution isolation (Sandbox & Worktrees)** — checks whether a real sandbox exists before recommending it, uses `<base-branch>` (no hardcoded `main`), enforces one `git worktree` per task or parallel agent (not per sequential step), and handles Greenfield vs Brownfield ordering plus worktree environment bootstrap.
+- **Flexible docs placement** — `AGENTS.md` always at root (with optional thin `CLAUDE.md` / `GEMINI.md` pointer to `@AGENTS.md`); asks on every kickoff whether `SPEC.md`, `PLAN.md`, and `PROGRESS.md` go in the root or `docs/`.
+- **6 modern agent practices** — concise `AGENTS.md` (≤ 120 lines) with Progressive Disclosure, Verification Gates / Backpressure, Non-Goals & Do-Not-Touch boundaries, Handoff + mini-ADR in `PROGRESS.md`, Autonomy Matrix, and Self-Review against `SPEC.md`.
+- **Hard Approval Gate** — writes drafts first, presents a concise summary, and stops until the user explicitly approves.
+- **Matches user language** — conducts the interview and writes generated project docs in the exact language the user started in.
 
-### Installation
+## Installation
 
 Install a single skill using the Skills CLI:
 
@@ -42,7 +67,15 @@ Install all skills from this repository:
 npx skills add nikklaud/SKILLS
 ```
 
-#### Updating
+Common CLI flags:
+
+```bash
+npx skills add nikklaud/SKILLS --list                               # preview available skills
+npx skills add nikklaud/SKILLS@start-work -g                        # install globally for all projects
+npx skills add nikklaud/SKILLS@start-work -a claude-code -a cursor  # target specific agents
+```
+
+### Updating
 
 Installed skills are copied locally and do **not** auto-update:
 
@@ -51,19 +84,25 @@ npx skills check              # check for available updates
 npx skills update start-work  # update start-work (or `npx skills update` for all)
 ```
 
-#### Manual Installation
+### Manual Installation
 
 Copy the desired folder from `skills/<name>/` into your agent's skills directory:
 - **Antigravity**: `.agents/skills/<name>/` (workspace) or `~/.gemini/config/skills/<name>/` (global)
 - **Claude Code / Codex / Cursor**: `.agents/skills/<name>/` or your client's configured skills path
 
-### Repository Structure
+## Security & Trust
+
+- All current skills in this repository are **instruction-only Markdown** — they contain no hidden executable scripts (`scripts/`).
+- **Disclaimer:** Skills are instruction sets for AI agents; review and test them in your own environment before relying on them for critical tasks.
+
+## Repository Structure
 
 ```text
 .
 ├── AGENTS.md                       # Rules for maintaining this repository
 ├── LICENSE                         # MIT License
-├── README.md                       # This file (EN + RU)
+├── README.md                       # Documentation (English)
+├── README.ru.md                    # Documentation (Russian)
 └── skills/
     └── start-work/
         ├── SKILL.md                # Main skill instructions
@@ -73,70 +112,10 @@ Copy the desired folder from `skills/<name>/` into your agent's skills directory
             └── git-setup.md        # Git, GitHub & optional worktree setup
 ```
 
-### Adding New Skills
+## Adding New Skills
 
 See [`AGENTS.md`](./AGENTS.md) for layout, frontmatter, Progressive Disclosure,
 and verification rules.
-
----
-
-## Русский
-
-Коллекция кросс-агентных скиллов в открытом стандарте Agent Skills
-(`skills/<name>/SKILL.md`). Совместима с Antigravity, Claude Code, Codex,
-Cursor и пакетным менеджером Skills CLI (`npx skills`).
-
-### Доступные скиллы
-
-| Скилл | Описание |
-| :--- | :--- |
-| [`start-work`](./skills/start-work/SKILL.md) | Структурированный старт проекта или крупной фичи: тихий аудит папки, гибридное интервью `grill-me`, черновики `AGENTS.md`, `SPEC.md`, `PLAN.md` и `PROGRESS.md`, настройка правил TDD/тестов, Git/GitHub и опциональных правил песочницы и Git worktree, умные дефолты для новичков, современные агентные практики и жёсткая точка подтверждения до начала кодинга. |
-
-#### Что умеет `start-work`
-- **Greenfield и Brownfield аудит** — сначала сам сканирует код, конфиги, тесты, Git и существующие доки, чтобы не переспрашивать очевидное.
-- **Гибридное интервью (`grill-me`)** — использует `grill-me`, если он установлен, либо работает полностью автономно по встроенному протоколу (один вопрос за раз).
-- **Умные дефолты для новичков** — сам предлагает конкретные варианты простым языком (с кратким объяснением «почему»), чтобы пользователю не приходилось самому придумывать команды проверок, Non-Goals или правила автономности.
-- **3 уровня тестирования / TDD** — строгий TDD (`Red -> Green -> Refactor`), прагматичные тесты (ключевая логика) или без тестов (с явной smoke-проверкой).
-- **Настройка Git и GitHub** — без Git, локальный Git или репозиторий на GitHub через `gh` CLI (с понятным ручным фолбэком), атомарные коммиты и запрет на `git push` без разрешения.
-- **Опциональная изоляция выполнения (песочница и Git worktree)** — позволяет опционально добавить в `AGENTS.md` и рабочий процесс правило выполнять команды только в песочнице и работать каждому агенту/задаче в своём `git worktree`.
-- **Выбор расположения файлов** — `AGENTS.md` всегда в корне; на каждом старте спрашивает, класть ли `SPEC.md`, `PLAN.md` и `PROGRESS.md` в корень или в `docs/`.
-- **6 продвинутых практик** — короткий `AGENTS.md` с Progressive Disclosure, Verification Gates / Backpressure на каждый шаг, Non-Goals и Do-Not-Touch, Handoff + mini-ADR в `PROGRESS.md`, матрица автономности и Self-Review против `SPEC.md`.
-- **Жёсткий Approval Gate** — сначала пишет черновики, показывает краткую выжимку и останавливается до правок и явного подтверждения пользователя.
-- **Язык пользователя** — ведёт интервью и генерирует документацию проекта на том языке, на котором начал пользователь.
-
-### Установка
-
-Установить один скилл через Skills CLI:
-
-```bash
-npx skills add nikklaud/SKILLS@start-work
-```
-
-Установить все скиллы из репозитория:
-
-```bash
-npx skills add nikklaud/SKILLS
-```
-
-#### Обновление
-
-Установленные скиллы копируются локально и **не** обновляются автоматически:
-
-```bash
-npx skills check              # проверить наличие обновлений
-npx skills update start-work  # обновить start-work (или `npx skills update` для всех)
-```
-
-#### Ручная установка
-
-Скопируйте нужную папку из `skills/<name>/` в директорию скиллов вашего агента:
-- **Antigravity**: `.agents/skills/<name>/` (в проекте) или `~/.gemini/config/skills/<name>/` (глобально)
-- **Claude Code / Codex / Cursor**: `.agents/skills/<name>/` или путь к скиллам вашего клиента
-
-### Добавление новых скиллов
-
-Правила структуры, frontmatter, Progressive Disclosure и проверки перед
-коммитом описаны в [`AGENTS.md`](./AGENTS.md).
 
 ## License
 
