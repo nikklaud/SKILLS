@@ -44,7 +44,8 @@ any product code or initializing repositories.
 Before asking the first question, inspect the workspace read-only (directory
 listing, manifest files, test/lint configs, `.git` status/remotes/`git worktree
 list`, sandbox/container configs such as `.devcontainer/` or `Dockerfile`, and
-any existing `AGENTS.md`, `CLAUDE.md`, `SPEC.md`, `PLAN.md`, or `PROGRESS.md`).
+any existing `AGENTS.md`, `CLAUDE.md`, `SPEC.md`, `PLAN.md`, `PROGRESS.md`,
+`BRAINSTORM.md`, or `docs/decisions/`).
 
 Follow the Brownfield Audit Checklist in
 [references/interview-guide.md](./references/interview-guide.md).
@@ -53,6 +54,9 @@ Follow the Brownfield Audit Checklist in
   (existing codebase).
 - Summarize key findings in 2–3 short lines when opening the interview.
 - Never re-ask facts that are already answered by the repository.
+- If prior brainstorm/decision docs exist (`BRAINSTORM.md`, `docs/decisions/`),
+  carry forward settled decisions and accepted risks without re-asking (ideal
+  for Fast-Track mode).
 
 ### Phase 2: Guided Discovery Interview (Hybrid `grill-me`)
 
@@ -158,7 +162,9 @@ Once the four draft files are written:
    - Selected Execution Isolation mode (Standard, Sandbox, Worktree, or both)
    - High-level overview of the plan steps and Step 1
 2. Explicitly ask the user to review the files, request any edits, or confirm
-   that you may start work.
+   that you may start work. If the `brainstorm` skill is available, optionally
+   offer a Red Team stress-test of the drafted `SPEC.md` and `PLAN.md` (in chat
+   or an isolated subagent) before final approval.
 3. **STOP here.** Wait for the user's reply. If they request changes, update
    the affected documents and ask for confirmation again.
 

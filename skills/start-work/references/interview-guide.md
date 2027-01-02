@@ -23,7 +23,8 @@ Before asking any question, inspect the workspace read-only:
 - **Sandbox / container configs**: `.devcontainer/`, `Dockerfile`,
   `docker-compose*`, Nix, or custom sandbox configs.
 - **Existing agent & planning docs**: `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`,
-  `.cursorrules`, `SPEC.md`, `PLAN.md`, `PROGRESS.md`, `docs/specs/`.
+  `.cursorrules`, `SPEC.md`, `PLAN.md`, `PROGRESS.md`, `docs/specs/`,
+  `BRAINSTORM.md`, `docs/decisions/`.
 
 **Audit output rule:** When opening the interview, summarize what you found in
 2–3 concise lines (or note that the folder is empty / Greenfield). Do **not**
