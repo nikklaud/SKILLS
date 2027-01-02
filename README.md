@@ -15,6 +15,7 @@ Codex, Cursor, and the Skills CLI (`npx skills`).
 | Skill | Type | Description |
 | :--- | :--- | :--- |
 | [`start-work`](./skills/start-work/SKILL.md) | Markdown-only | Structured project or feature kickoff: silent audit, hybrid `grill-me` interview (or Fast-Track defaults), drafts `AGENTS.md`, `SPEC.md`, `PLAN.md`, and `PROGRESS.md`, sets 3-tier TDD, Git/GitHub, and optional sandbox/worktree isolation rules, and pauses at a Hard Approval Gate before coding. |
+| [`brainstorm`](./skills/brainstorm/SKILL.md) | Markdown-only | Red Team critical brainstorm and stress-test for architecture, product, stack, and plans with zero sycophancy: `review` and `steelman` modes, mandatory 3-part breakdown, main-chat and isolated subagent support, explicit Stop Condition, and end-of-session risk summary. |
 
 ### `start-work`
 
@@ -53,12 +54,47 @@ flowchart LR
 - **Hard Approval Gate** — writes drafts first, presents a concise summary, and stops until the user explicitly approves.
 - **Matches user language** — conducts the interview and writes generated project docs in the exact language the user started in.
 
+### `brainstorm`
+
+Challenge architecture, product, stack, and execution decisions as a pragmatic
+Red Team / devil's advocate — surfacing load-bearing flaws before you build,
+without praise or arguing for arguing's sake.
+
+**Use when:**
+- `"Brainstorm and stress-test this architecture before we build"`
+- `"Find weak spots and blind spots in this plan"`
+- `"Steelman my approach, then attack the strongest version"`
+- `"Run an isolated subagent review on SPEC.md with no chat history"`
+
+**Skip when:**
+- Routine coding, implementation requests, bugfixes, or factual Q&A.
+
+**Workflow:**
+
+```mermaid
+flowchart LR
+    A["1. Thesis / Spec"] --> B["2. Mode: review / steelman"]
+    B --> C["3. Assumptions + Stress Test + Counter-Option"]
+    C --> D["4. Counterargument or Accept Risk"]
+    D --> E["5. Risks / Questions / Delta Summary"]
+```
+
+**Highlights:**
+- **Anti-sycophancy Red Team stance** — bans praise and hedging (`"Great idea"`, `"Overall logical, but..."`), focusing strictly on flaws that break reliability, budget, timelines, or user outcomes.
+- **Truth over contrarianism** — refuses to nitpick or invent fake objections when a design holds up.
+- **Mandatory 3-part breakdown** — challenges every claim with **Hidden Assumptions**, **Stress Test (1–2 failure scenarios)**, and **Counter-Option** (explicit *Gain* / *Cost*).
+- **Two modes** — `review` (default direct critique) and `steelman` (strongest version first, then attack it).
+- **Main chat & isolated subagent ready** — handles multi-turn debate (top 2–3 claims/turn) and clean-context single-shot spec reviews via [`references/attack-lenses.md`](./skills/brainstorm/references/attack-lenses.md).
+- **Clear Stop Condition & wrap-up** — drops a point once countered with evidence or explicitly accepted, closing with **Accepted Risks**, **Open Questions**, and **Decision Delta**.
+- **Matches user language** — translates all headings and critique into the exact language of the prompt.
+
 ## Installation
 
 Install a single skill using the Skills CLI:
 
 ```bash
 npx skills add nikklaud/SKILLS@start-work
+npx skills add nikklaud/SKILLS@brainstorm
 ```
 
 Install all skills from this repository:
@@ -72,7 +108,7 @@ Common CLI flags:
 ```bash
 npx skills add nikklaud/SKILLS --list                               # preview available skills
 npx skills add nikklaud/SKILLS@start-work -g                        # install globally for all projects
-npx skills add nikklaud/SKILLS@start-work -a claude-code -a cursor  # target specific agents
+npx skills add nikklaud/SKILLS@brainstorm -a claude-code -a cursor  # target specific agents
 ```
 
 ### Updating
@@ -81,7 +117,7 @@ Installed skills are copied locally and do **not** auto-update:
 
 ```bash
 npx skills check              # check for available updates
-npx skills update start-work  # update start-work (or `npx skills update` for all)
+npx skills update             # update all installed skills (or pass a skill name)
 ```
 
 ### Manual Installation
@@ -104,6 +140,10 @@ Copy the desired folder from `skills/<name>/` into your agent's skills directory
 ├── README.md                       # Documentation (English)
 ├── README.ru.md                    # Documentation (Russian)
 └── skills/
+    ├── brainstorm/
+    │   ├── SKILL.md                # Red Team brainstorm instructions
+    │   └── references/
+    │       └── attack-lenses.md    # Domain probes & subagent report template
     └── start-work/
         ├── SKILL.md                # Main skill instructions
         └── references/
