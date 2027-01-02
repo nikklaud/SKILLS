@@ -95,3 +95,48 @@ Expected single-shot report skeleton (translate headings to user's language):
 - **Open Questions:** <missing constraints / unverified assumptions>
 - **Decision Delta (Recommended Changes):** <concrete edits before execution>
 ```
+
+---
+
+## 3. Decision Doc Template & `start-work` Mapping
+
+Translate headings and labels into the user's language; keep filenames
+canonical (`BRAINSTORM.md`, `SPEC.md`, `PLAN.md`, `PROGRESS.md`).
+
+### Living `BRAINSTORM.md` (or `docs/decisions/<slug>.md`)
+
+```markdown
+# Brainstorm & Decision Log: <Topic>
+
+## Context & Thesis
+- **Goal**: <1–2 lines on what decision is being stress-tested>
+- **Original Thesis**: <initial proposal>
+- **Mode**: `review` | `steelman`
+- **Last Updated**: `<YYYY-MM-DD>`
+
+## Decision Log (Mini-ADR)
+| Date | Decision | Rationale | Counter-Option / Trade-offs |
+| :--- | :--- | :--- | :--- |
+| `<YYYY-MM-DD>` | <chosen decision> | <why it survived scrutiny> | <rejected option + gain/cost> |
+
+## Accepted Risks
+- **<Risk summary>** — *Why accepted:* <user rationale>. *Revisit trigger / mitigation:* <condition or check>.
+
+## Open Questions
+- [ ] <Unverified assumption requiring proof before/during implementation>
+
+## Decision Delta (What Changed)
+- **Before:** <original assumption or choice> → **After:** <revised choice>
+```
+
+### `start-work` Integration Mapping
+
+When auditing or feeding into `start-work` documents, update existing files
+directly instead of creating duplicate logs:
+
+| Brainstorm Output | Target `start-work` File & Section |
+| :--- | :--- |
+| Accepted risks & trade-off rationale | `PROGRESS.md` → `Decision Log (Mini-ADR)` + `Pitfalls & Lessons Learned` |
+| Unresolved questions / missing constraints | `PROGRESS.md` → `Blockers & Open Questions` |
+| Approved goal, architecture, or Non-Goal edits | `SPEC.md` → relevant section + `Acceptance Criteria` |
+| Approved step or verification changes | `PLAN.md` → affected steps + `Verification Gate` |

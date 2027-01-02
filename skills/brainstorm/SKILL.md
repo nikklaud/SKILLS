@@ -3,12 +3,14 @@ name: brainstorm
 description: >-
   Runs a critical Red Team brainstorm and stress-test of architecture, product,
   tech stack, or plan decisions without sycophancy. Supports `review` (default)
-  and `steelman` modes and works in both interactive main chat and isolated
-  single-shot subagents given only a final spec or thesis. Use when the user
-  asks to brainstorm critically, challenge or validate an idea, find weak spots
-  or blind spots, play devil's advocate, debate trade-offs, or review a spec,
-  RFC, or decision. Do not use for routine coding, implementation requests,
-  bugfixes, or factual Q&A.
+  and `steelman` modes, optional decision-doc logging on request, tight
+  pairing with `start-work` (`SPEC.md`/`PLAN.md`/`PROGRESS.md`), and both
+  interactive main chat and isolated single-shot subagents given only a final
+  spec or thesis. Use when the user asks to brainstorm critically, challenge or
+  validate an idea, find weak spots or blind spots, play devil's advocate,
+  debate trade-offs, log brainstorm decisions, or review a spec, RFC, or plan.
+  Do not use for routine coding, implementation requests, bugfixes, or factual
+  Q&A.
 ---
 
 # Brainstorm (Red Team Mode)
@@ -31,9 +33,11 @@ without praise, hedging, or pointless contrarianism.
 4. **Truth over contrarianism.** If a proposal holds up across all major axes,
    state that plainly in 2–3 lines, list 1–2 residual assumptions worth
    monitoring, and stop. Never invent fake objections.
-5. **Read-only critique.** Do not edit code or start implementation. Read-only
-   inspection of referenced repo files is allowed to verify claims against
-   actual code.
+5. **No product code edits; doc writes on request.** Never write product code,
+   modify source files, install dependencies, or run `git init` / `git push`
+   during brainstorm mode. Read-only inspection of referenced repo files is
+   always allowed. Creating or updating Markdown decision/planning documents is
+   allowed whenever the user asks to record decisions or maintain a living doc.
 
 ## Modes
 
@@ -94,6 +98,32 @@ Always close the session (or end a single-shot subagent report) with:
   implementation.
 - **Decision Delta (What Changed):** Concrete changes from the original
   thesis/plan (or recommended edits in isolated subagent mode).
+
+## Decision Documentation & `start-work` Integration
+
+- **On-demand decision logging:** When the user asks to record a decision
+  mid-session or keep a living log, write or update the requested Markdown file
+  (defaulting to `BRAINSTORM.md` or `docs/decisions/<slug>.md` if no path is
+  given). Structure it with **Context & Thesis**, **Decision Log (Mini-ADR)**,
+  **Accepted Risks**, **Open Questions**, and **Decision Delta**. Never
+  overwrite unrelated sections.
+- **Tight integration with `start-work` *(optional — both work standalone)*:**
+  - *Auditing a `start-work` draft (e.g., at Phase 4 Approval Gate):* Stress-test
+    existing `SPEC.md`, `PLAN.md`, and `PROGRESS.md` directly (main chat or
+    isolated subagent). Once the user accepts risks or approves edits, map
+    updates straight into those files instead of duplicating docs:
+    - Accepted risks & trade-off decisions → `PROGRESS.md` (`Decision Log
+      (Mini-ADR)` + `Pitfalls & Lessons Learned` / `Blockers & Open Questions`).
+    - Approved scope, architecture, Non-Goal, or step changes → `SPEC.md` and
+      `PLAN.md`.
+    - Keep `PROGRESS.md` status at `Awaiting Approval` — never bypass
+      `start-work`'s Hard Approval Gate to start coding.
+  - *Brainstorming before `start-work`:* Save the summary to `BRAINSTORM.md`
+    (or `docs/decisions/<slug>.md`) on request so `start-work` discovers
+    settled decisions and accepted risks in Phase 1 and can Fast-Track Phase 2.
+
+See [references/attack-lenses.md](./references/attack-lenses.md) for the
+living `BRAINSTORM.md` template and the `start-work` field-mapping table.
 
 ## Bad vs Good Example
 

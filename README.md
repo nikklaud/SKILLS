@@ -15,7 +15,7 @@ Codex, Cursor, and the Skills CLI (`npx skills`).
 | Skill | Type | Description |
 | :--- | :--- | :--- |
 | [`start-work`](./skills/start-work/SKILL.md) | Markdown-only | Structured project or feature kickoff: silent audit, hybrid `grill-me` interview (or Fast-Track defaults), drafts `AGENTS.md`, `SPEC.md`, `PLAN.md`, and `PROGRESS.md`, sets 3-tier TDD, Git/GitHub, and optional sandbox/worktree isolation rules, and pauses at a Hard Approval Gate before coding. |
-| [`brainstorm`](./skills/brainstorm/SKILL.md) | Markdown-only | Red Team critical brainstorm and stress-test for architecture, product, stack, and plans with zero sycophancy: `review` and `steelman` modes, mandatory 3-part breakdown, main-chat and isolated subagent support, explicit Stop Condition, and end-of-session risk summary. |
+| [`brainstorm`](./skills/brainstorm/SKILL.md) | Markdown-only | Red Team critical brainstorm and stress-test for architecture, product, stack, and plans with zero sycophancy: `review` and `steelman` modes, on-demand decision-doc logging, tight `start-work` pairing, main-chat and isolated subagent support, explicit Stop Condition, and end-of-session risk summary. |
 
 ### `start-work`
 
@@ -65,6 +65,7 @@ without praise or arguing for arguing's sake.
 - `"Find weak spots and blind spots in this plan"`
 - `"Steelman my approach, then attack the strongest version"`
 - `"Run an isolated subagent review on SPEC.md with no chat history"`
+- `"Stress-test SPEC.md and PLAN.md before we start, and log accepted risks into PROGRESS.md"`
 
 **Skip when:**
 - Routine coding, implementation requests, bugfixes, or factual Q&A.
@@ -85,8 +86,15 @@ flowchart LR
 - **Mandatory 3-part breakdown** — challenges every claim with **Hidden Assumptions**, **Stress Test (1–2 failure scenarios)**, and **Counter-Option** (explicit *Gain* / *Cost*).
 - **Two modes** — `review` (default direct critique) and `steelman` (strongest version first, then attack it).
 - **Main chat & isolated subagent ready** — handles multi-turn debate (top 2–3 claims/turn) and clean-context single-shot spec reviews via [`references/attack-lenses.md`](./skills/brainstorm/references/attack-lenses.md).
+- **Living decision docs & `start-work` pairing** — writes/updates `BRAINSTORM.md` or custom decision docs on request, or maps accepted risks, Mini-ADR entries, and approved edits directly into `start-work`'s `SPEC.md`, `PLAN.md`, and `PROGRESS.md`.
 - **Clear Stop Condition & wrap-up** — drops a point once countered with evidence or explicitly accepted, closing with **Accepted Risks**, **Open Questions**, and **Decision Delta**.
 - **Matches user language** — translates all headings and critique into the exact language of the prompt.
+
+### Pairing `start-work` + `brainstorm`
+
+Both skills work 100% standalone, or together as a two-way workflow:
+- **`brainstorm` → `start-work`:** stress-test an idea and save settled choices to `BRAINSTORM.md` (or `docs/decisions/<slug>.md`); `start-work` picks it up in Phase 1 and Fast-Tracks Phase 2 without re-asking.
+- **`start-work` → `brainstorm` → `start-work`:** at the Phase 4 Hard Approval Gate, Red Team the drafted `SPEC.md` and `PLAN.md` (in chat or an isolated subagent), log accepted risks and approved edits directly into `SPEC.md`/`PLAN.md`/`PROGRESS.md`, then approve and enter Phase 5.
 
 ## Installation
 
@@ -143,7 +151,7 @@ Copy the desired folder from `skills/<name>/` into your agent's skills directory
     ├── brainstorm/
     │   ├── SKILL.md                # Red Team brainstorm instructions
     │   └── references/
-    │       └── attack-lenses.md    # Domain probes & subagent report template
+    │       └── attack-lenses.md    # Domain probes, decision doc & subagent templates
     └── start-work/
         ├── SKILL.md                # Main skill instructions
         └── references/
